@@ -1,70 +1,18 @@
-# Getting Started with Create React App
+# Практика 1
+## Мини-проект на тему: *Безопасность зданий и сооружений*
+Мини-приложение для монитринга состония и показателей датчиков.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+____
+### Описание
+Система состоит из трех компонентов: presentation layer, business logic, база данных.
+Presentation layer отвечает за взаимодействие с пользователем, а именно: модуль аутентификации отвечает за авторизацию пользователя в системе, модуль добавления датчиков отвечает соответственно за добавление датчика, модуль управления режимами датчиков отвечает за включение/выключения датчика, доступных пользователю.
+Business logic отвечает за обработку запросов и работу с БД. Модуль авторизации отвечает за проверку учетных данных пользователей для входа в систему. Модуль обработки данных пользователь отвечает за процесс привязки датчиков к определенному пользователю, обновлением этих данных в таблицах. Модуль обработки датчиков отвечает за синхронизацию данных датчиков.
+База данных работает с информацией и обеспечивает ее хранение.
 
-## Available Scripts
+___
+### Взаимодействие между модулями
+Модуль аутентификации получает учетные данные пользователя, передает данные в модуль авторизации на уровне бизнес-логики. Модуль авторизации обращается к таблице пользователей и возвращает в модуль авторизации ответ, результат которого передается обратно в модуль аутентификации и пользователь либо получает доступ к учетной записи, либо получает отказ. 
+Модуль управлениями режимами датчиков получает от пользователя команду на изменения значения датчика и отправляет данные в модуль обработки датчиков на уровень бизнес-логики. После обращения к таблице датчиков, данные обрабатываются и возвращаются в модуль управления. Также модуль управления датчиками отвечает за отображение текущих данных датчика. Работает по тому же принципу, что изменение данных датчика.
+Модуль добавления датчиков обращается к модулю обработки данных пользователей, записывает данные в таблицу датчиков, которые вернутся пользователю уже через модуль обработки датчиков и затем отобразятся в модуле управления датчиками.
 
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+___
