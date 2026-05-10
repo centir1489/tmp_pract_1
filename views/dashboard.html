@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Датчики</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .header { background: #dc3545; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .container { max-width: 1200px; margin: auto; }
+        .btn-add { background: #28a745; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; }
+        .btn-logout { background: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; margin-left: 10px; }
+        .detectors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 5px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .status-active { color: green; font-weight: bold; }
+        .status-inactive { color: red; font-weight: bold; }
+        button { margin: 5px; padding: 5px 10px; cursor: pointer; }
+        .btn-toggle { background: #ffc107; border: none; border-radius: 3px; }
+        .btn-value { background: #17a2b8; border: none; border-radius: 3px; color: white; }
+        .btn-delete { background: #dc3545; border: none; border-radius: 3px; color: white; }
+        .value-input { width: 80px; padding: 5px; margin: 5px; }
+        .alert { background: #ffc107; padding: 10px; margin-bottom: 10px; border-radius: 3px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Датчики</h2>
+            <div>
+                <span><span id="username">Загрузка</span></span>
+                <a href="/add-detector" class="btn-add">+ Добавить датчик</a>
+                <a href="/logout" class="btn-logout">Выйти</a>
+            </div>
+        </div>
+        <div id="alert" class="alert"></div>
+        <div id="detectors" class="detectors-grid">Загрузка датчиков</div>
+    </div>
+
+    <script>
+        async function loadUsername(){
+            try{
+                const res = await fetch('/api/user');
+                const data = await res.json();
+                document.getElementById('username').innerText = data.username;
+            } 
+            catch(e){
+                document.getElementById('username').innerText = 'Пользователь';
+            }
+        }
+
+        async function loadDetectors() {
+            try {
+                const res = await fetch('/api/detectors');
+                const detectors = await res.json();
+                
+                const container = document.getElementById('detectors');
+                
+                if(detectors.length === 0){
+                    container.innerHTML = '<p class="text-center">На данный момент нет датчиков.</p>';
+                    return;
+                }
+                
+                container.innerHTML = detectors.map(d => `
+                    <div class="card">
+                        <h3>${d.location}</h3>
+                        <p><strong>Тип:</strong> ${d.type}</p>
+                        <p><strong>Статус:</strong> <span class="status-${d.status}">${d.status === 'active' ? 'Активен' : 'Неактивен'}</span></p>
+                        <p><strong>Значение:</strong> <span id="value-${d.sensor_id}">${d.value}</span></p>
+                        <button class="btn-toggle" onclick="toggleStatus(${d.sensor_id})">Переключить</button>
+                        <input type="number" id="val-${d.sensor_id}" class="value-input" placeholder="Новое значение" min="0">
+                        <button class="btn-value" onclick="updateValue(${d.sensor_id})">Обновить</button>
+                        <button class="btn-delete" onclick="deleteDetector(${d.sensor_id})">Удалить</button>
+                    </div>
+                `).join('');
+            } catch(e) {
+                document.getElementById('detectors').innerHTML = '<p class="text-danger">Ошибка загрузки датчиков</p>';
+            }
+        }
+        
+        async function toggleStatus(id){
+            const res = await fetch(`/api/detectors/${id}/status`, { method: 'PUT' });
+            const result = await res.json();
+            if(result.success){
+                loadDetectors();
+            }
+        }
+        
+       async function updateValue(id){
+            const valueInput = document.getElementById(`val-${id}`);
+            const value = valueInput.value;
+            
+            if(!value && value !== 0){
+                alert('Пожалуйста, введите значение');
+                return;
+            }
+            
+            const numValue = parseFloat(value);
+            
+            if(isNaN(numValue)){
+                alert('Пожалуйста, введите числовое значение');
+                return;
+            }
+            
+            if(numValue < 0){
+                alert('Значение не может быть отрицательным!');
+                valueInput.value = '';
+                return;
+            }
+            
+            const res = await fetch(`/api/detectors/${id}/value`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ value: numValue })
+            });
+            const result = await res.json();
+            
+            if(result.alert){
+                const alertDiv = document.getElementById('alert');
+                alertDiv.innerText = result.alert;
+                alertDiv.style.display = 'block';
+                setTimeout(() => alertDiv.style.display = 'none', 5000);
+            }
+            valueInput.value = '';
+            loadDetectors();
+        }
+        
+        async function deleteDetector(id){
+            if(confirm('Удалить датчик?')){
+                await fetch(`/api/detectors/${id}`, { method: 'DELETE' });
+                loadDetectors();
+            }
+        }
+        
+        loadUsername();
+        loadDetectors();
+        setInterval(loadDetectors, 5000);
+    </script>
+</body>
+</html>

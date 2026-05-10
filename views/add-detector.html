@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить датчик</title>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 50px; background: #f0f0f0; }
+        .container { background: white; padding: 30px; border-radius: 10px; max-width: 400px; margin: auto; }
+        input, select { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; }
+        .back { margin-top: 15px; display: block; color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Добавить датчик</h2>
+        <form id="form">
+            <input type="text" id="location" placeholder="Местоположение" required>
+            <select id="type" required>
+                <option value="">Выберите тип</option>
+                <option value="дымовой">Дымовой</option>
+                <option value="температурный">Температурный</option>
+                <option value="газовый">Газовый</option>
+            </select>
+            <button type="submit">Добавить</button>
+        </form>
+        <a href="/dashboard" class="back">Назад</a>
+    </div>
+
+    <script>
+        document.getElementById('form').addEventListener('submit', async (e) =>{
+            e.preventDefault();
+            
+            const location = document.getElementById('location').value;
+            const type = document.getElementById('type').value;
+            
+            const res = await fetch('/api/detectors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ location, type })
+            });
+            
+            const result = await res.json();
+            
+            if(result.success){
+                window.location.href = '/dashboard';
+            } 
+            else{
+                alert(result.error);
+            }
+        });
+    </script>
+</body>
+</html>
